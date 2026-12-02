@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yakında!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #000;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  /* Duvarın hafif, belli belirsiz dokusu */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(40,0,0,.35) 0%, #000 70%);
+    pointer-events: none;
+  }
+  .wall { position: relative; z-index: 1; padding: 0 4vw; text-align: center; }
+  h1 {
+    margin: 0;
+    font-family: "Rubik Wet Paint", "Chiller", "Impact", cursive;
+    font-weight: 400;
+    font-size: clamp(4rem, 19vw, 18rem);
+    line-height: 1;
+    color: #8a0303;
+    letter-spacing: .02em;
+    filter: url(#kan);
+    text-shadow:
+      0 0 2px #5a0000,
+      0 3px 6px rgba(120, 0, 0, .65),
+      0 0 40px rgba(160, 0, 0, .35);
+    animation: islak 6s ease-in-out infinite;
+  }
+  @keyframes islak {
+    0%, 100% { color: #8a0303; }
+    50%      { color: #a30505; }
+  }
+  /* Harflerden süzülen damlalar */
+  .damla {
+    position: absolute;
+    top: 78%;
+    width: 7px;
+    height: 0;
+    background: linear-gradient(#8a0303, #6d0000);
+    border-radius: 0 0 6px 6px;
+    transform-origin: top;
+    animation: akis var(--s) cubic-bezier(.4, 0, .6, 1) var(--d) forwards;
+  }
+  .damla::after {
+    content: "";
+    position: absolute; left: 50%; bottom: -5px;
+    width: 11px; height: 11px;
+    margin-left: -5.5px;
+    background: #6d0000;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  }
+  @keyframes akis {
+    from { height: 0; }
+    to   { height: var(--h); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    h1 { animation: none; }
+    .damla { animation-duration: 0s; animation-delay: 0s; }
+  }
+</style>
+</head>
+<body>
+  <!-- Kenarları pürüzlü, kan gibi akışkan görünüm veren filtre -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="kan" x="-10%" y="-10%" width="120%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.04" numOctaves="3" seed="7" result="gurultu"/>
+      <feDisplacementMap in="SourceGraphic" in2="gurultu" scale="9" xChannelSelector="R" yChannelSelector="G" result="bozuk"/>
+      <feGaussianBlur in="bozuk" stdDeviation="1.2" result="yumusak"/>
+      <feColorMatrix in="yumusak" type="matrix"
+        values="1 0 0 0 0
+                0 1 0 0 0
+                0 0 1 0 0
+                0 0 0 20 -9" result="keskin"/>
+      <feSpecularLighting in="gurultu" surfaceScale="2" specularConstant=".6" specularExponent="18" lighting-color="#ff5a5a" result="parlak">
+        <feDistantLight azimuth="235" elevation="55"/>
+      </feSpecularLighting>
+      <feComposite in="parlak" in2="keskin" operator="in" result="parlakKirp"/>
+      <feBlend in="keskin" in2="parlakKirp" mode="screen"/>
+    </filter>
+  </svg>
+
+  <main class="wall">
+    <h1 id="yazi">Yakında!</h1>
+  </main>
+
+  <script>
+    // Yazının altına rastgele kan damlaları ekle
+    (function () {
+      var yazi = document.getElementById('yazi');
+      var sayi = 7;
+      for (var i = 0; i < sayi; i++) {
+        var d = document.createElement('span');
+        d.className = 'damla';
+        d.style.left = (8 + Math.random() * 84) + '%';
+        d.style.setProperty('--h', (30 + Math.random() * 110) + 'px');
+        d.style.setProperty('--s', (5 + Math.random() * 7) + 's');
+        d.style.setProperty('--d', (1 + Math.random() * 4) + 's');
+        d.style.width = (4 + Math.random() * 5) + 'px';
+        yazi.parentNode.appendChild(d);
+      }
+    })();
+  </script>
+</body>
+</html>
